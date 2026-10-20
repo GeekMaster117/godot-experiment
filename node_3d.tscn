@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://dos8i4rf1lapw"]
+
+[ext_resource type="Script" uid="uid://dkr4gphyim7qh" path="res://scripts/orbitCamera.gd" id="1_a202f"]
+[ext_resource type="Script" uid="uid://8f6ynrtesw2j" path="res://scripts/generation/generationMain.gd" id="1_jka67"]
+[ext_resource type="Script" uid="uid://dik4gi0iodyyx" path="res://scripts/inputMovement.gd" id="2_a0tk4"]
+[ext_resource type="Script" uid="uid://j4txlwaddjr6" path="res://scripts/transformParentSync.gd" id="3_a0tk4"]
+[ext_resource type="Script" uid="uid://b087wruguabfw" path="res://scripts/generation/generationSettings.gd" id="4_gsett"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a202f"]
+albedo_color = Color(0.7907312, 0.7239328, 0.3009794, 1)
+metallic_specular = 0.38
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a0tk4"]
+
+[sub_resource type="Resource" id="Resource_gsett"]
+script = ExtResource("4_gsett")
+cell_size = 10.0
+min_edge_distance = 0.3
+
+[node name="Node3D" type="Node3D" unique_id=1485041491]
+script = ExtResource("1_jka67")
+debug_grid = false
+settings = SubResource("Resource_gsett")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=443367725]
+transform = Transform3D(-0.62351996, -0.66270924, -0.41477633, 0.44235417, -0.7364954, 0.51175916, -0.6446284, 0.13561396, 0.7523716, -2.877988, 5.406941, 6.7195635)
+
+[node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=668482095 node_paths=PackedStringArray("follow_camera") groups=["player"]]
+transform = Transform3D(1.0049999, 0, 0, 0, 1.005, 0, 0, 0, 1.0049999, 0.101412386, 2.6066823, 0.17565131)
+script = ExtResource("2_a0tk4")
+follow_camera = NodePath("../Camera3D")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="CharacterBody3D" unique_id=1879620176]
+material = SubResource("StandardMaterial3D_a202f")
+script = ExtResource("3_a0tk4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D" unique_id=1411223259]
+shape = SubResource("BoxShape3D_a0tk4")
+script = ExtResource("3_a0tk4")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=403377595]
+transform = Transform3D(-0.10105616, 0.14876984, -0.9836947, 0, 0.9887564, 0.14953534, 0.99488074, 0.015111461, -0.099920005, -1.7924739, 2, 0.14434564)
+script = ExtResource("1_a202f")
