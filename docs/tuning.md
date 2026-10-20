@@ -27,6 +27,20 @@ values are inside its `settings` resource.
 The defaults above are the script values. The scene currently overrides `cell_size` (10) and
 `min_edge_distance` (0.3).
 
+## Camera
+
+The camera trails the player with inertia, so motion (including platform rides) is visible. These
+settings are on the `Camera3D`.
+
+| Setting | Default | Effect |
+|---|---|---|
+| `follow_stiffness` | 5 | How fast the camera catches up sideways. Higher = tighter, less lag. |
+| `vertical_stiffness` | 10 | Same, for jumps and falls. Kept stiffer so the camera doesn't bob much. |
+| `max_drift` | 3 | Furthest the player can slide from screen center. Keeps fast rides readable. |
+
+If players report motion sickness, raise both stiffness values (try 10 and 100) and lower `max_drift`
+to about 1.5.
+
 ## Player
 
 The player's `move_speed`, `jump_velocity` and `turn_speed` are on the `CharacterBody3D`. If you
