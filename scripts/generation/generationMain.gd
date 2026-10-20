@@ -17,7 +17,7 @@ func _ready() -> void:
 		add_child(GridDebug.lines(settings.cell_size, debug_grid_radius, Color.RED))
 	_layout = PlatformLayout.new(grid, settings)
 	_factory = PlatformFactory.new(grid, settings)
-	_factory.gateway_entered.connect(_on_gateway_entered)
+	_factory.next_requested.connect(_on_next_requested)
 
 	var start := _layout.plan(Vector2i.ZERO, grid.new_id(), Color.ANTIQUE_WHITE)
 	var platform := _factory.build(start)
@@ -27,7 +27,7 @@ func _ready() -> void:
 	if player:
 		player.position = platform.position + Vector3.UP * (start.size.y / 2.0 + 1.5)
 
-func _on_gateway_entered(platform: PhysicsBody3D, data: PlatformData) -> void:
+func _on_next_requested(platform: PhysicsBody3D, data: PlatformData) -> void:
 	var next := _layout.plan(data.exit.cell, data.exit_id, Color.CORNFLOWER_BLUE, data.exit.dir)
 	add_child.call_deferred(_factory.build(next))
 	PlatformFactory.set_color(platform, Color.ANTIQUE_WHITE)

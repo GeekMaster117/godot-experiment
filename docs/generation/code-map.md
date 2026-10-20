@@ -9,12 +9,14 @@ All generation code is in `scripts/generation/`.
 | `worldGrid.gd` | Which cells are reserved, cell-to-world positions, the seed, route finding. |
 | `platformLayout.gd` | Plans a platform as data: size, position, exit, route. Creates no nodes. |
 | `platformData.gd` | The plan for one platform. |
-| `platformFactory.gd` | Turns a plan into nodes, reserves its cells, adds gateways. |
-| `movingPlatform.gd` | Detects the rider and moves the platform along its route. |
-| `lineMesh.gd` | Draws outlines (gateway boxes, grid lines). |
+| `platformFactory.gd` | Turns a plan into nodes, reserves its cells, and wires up its action items. |
+| `actionItem.gd` | The yellow trigger box. It only signals `triggered`; the factory decides what that does. |
+| `movingPlatform.gd` | Moves the platform along its route when `travel()` is called. |
+| `lineMesh.gd` | Draws outlines (action items, grid lines). |
 | `gridDebug.gd` | The red debug grid. |
 
-## What happens when you touch a gateway
+## What happens when you touch an exit item
 
-`platformFactory` emits `gateway_entered` → `generationMain` asks `platformLayout` to plan the
-platform in the exit cell → `platformFactory` builds it → it's added to the scene.
+The item emits `triggered` → `platformFactory` emits `next_requested` → `generationMain` asks
+`platformLayout` to plan the platform in the exit cell → `platformFactory` builds it → it's added to
+the scene.

@@ -9,7 +9,8 @@ var size: Vector3
 var color: Color
 var exit: Dictionary         ## { cell, dir } or empty on a dead end
 var exit_id: int             ## id claimed for the platform that will spawn on the exit cell
-var gateway_offset: Vector3
+var exit_item_offset: Vector3
+var move_item_offset: Vector3
 
 func is_moving() -> bool:
 	return not route.is_empty()

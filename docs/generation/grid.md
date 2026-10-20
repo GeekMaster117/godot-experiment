@@ -17,7 +17,7 @@ free cells.
 
 ## Dead ends
 
-If every neighbour of a platform is already reserved, it gets no exit and no gateway. Later, dead ends
+If every neighbour of a platform is already reserved, it gets no exit and no action item for one. Later, dead ends
 will be where the world grows vertically. That isn't designed yet.
 
 ## Seeing the grid

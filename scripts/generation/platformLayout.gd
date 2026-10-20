@@ -1,7 +1,5 @@
 class_name PlatformLayout
 
-const GATEWAY_SIZE := Vector3.ONE
-
 var _grid: WorldGrid
 var _settings: GenerationSettings
 
@@ -38,10 +36,12 @@ func plan(cell: Vector2i, id: int, color: Color, entry_dir := Vector2i.ZERO) -> 
 	data.size = Vector3(fit_x.x, 1, fit_z.x)
 	data.offset = Vector3(fit_x.y, rng.randf_range(-0.6, 0.6), fit_z.y)
 	if data.has_exit():
-		data.gateway_offset = _gateway_offset(data.size, data.exit.dir, rng)
+		data.exit_item_offset = _edge_spot(data.size, data.exit.dir, rng)
+	if data.is_moving():
+		data.move_item_offset = _edge_spot(data.size, _move_item_side(data, entry_dir), rng)
 	return data
 
-# Side length and centre offset along one axis. Pinned sides (gateway/entry) stay
+# Side length and centre offset along one axis. Pinned sides (exit/entry) stay
 # within max_edge_distance of the border. Returns Vector2(size, offset).
 func _fit_axis(rng: RandomNumberGenerator, pin_pos: bool, pin_neg: bool) -> Vector2:
 	var s := _settings
@@ -74,11 +74,22 @@ func _fit_axis(rng: RandomNumberGenerator, pin_pos: bool, pin_neg: bool) -> Vect
 		t = t * t
 	return Vector2(size, lerpf(lo, hi, t))
 
-func _gateway_offset(platform_size: Vector3, dir: Vector2i, rng: RandomNumberGenerator) -> Vector3:
-	var room := (platform_size - GATEWAY_SIZE) / 2.0
+# Faces the first route step so it looks like an exit. If the exit item already uses that side,
+# turn 90 degrees, away from the side the player arrives on.
+func _move_item_side(data: PlatformData, entry_dir: Vector2i) -> Vector2i:
+	var side := data.route[1] - data.route[0]
+	if data.has_exit() and side == data.exit.dir:
+		side = Vector2i(-side.y, side.x)
+		if side == -entry_dir:
+			side = -side
+	return side
+
+# Random spot for an action item on the platform edge facing `dir`.
+func _edge_spot(platform_size: Vector3, dir: Vector2i, rng: RandomNumberGenerator) -> Vector3:
+	var room := (platform_size - ActionItem.SIZE) / 2.0
 	var normal := Vector3(dir.x, 0, dir.y)
 	var tangent := Vector3.UP.cross(normal)
 	var slide_limit := maxf(tangent.abs().dot(room), 0.0)
 	return normal * normal.abs().dot(room) \
 		+ tangent * rng.randf_range(-slide_limit, slide_limit) \
-		+ Vector3.UP * (platform_size.y + GATEWAY_SIZE.y) / 2.0
+		+ Vector3.UP * (platform_size.y + ActionItem.SIZE.y) / 2.0

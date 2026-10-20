@@ -1,6 +1,6 @@
 class_name PlatformFactory
 
-signal gateway_entered(platform: PhysicsBody3D, data: PlatformData)
+signal next_requested(platform: PhysicsBody3D, data: PlatformData)
 
 var _grid: WorldGrid
 var _settings: GenerationSettings
@@ -16,18 +16,11 @@ func build(data: PlatformData) -> PhysicsBody3D:
 
 	var body: PhysicsBody3D
 	if data.is_moving():
-		var mover := MovingPlatform.new()
-		var waypoints := PackedVector3Array()
-		for cell in data.route:
-			waypoints.append(_grid.cell_to_world(cell) + data.offset)
-		mover.setup(waypoints, _settings.moving_speed, data.size)
-		if data.has_exit():
-			mover.trip_finished.connect(_add_gateway.bind(mover, data), CONNECT_ONE_SHOT)
-		body = mover
+		body = _build_mover(data)
 	else:
 		body = StaticBody3D.new()
 		if data.has_exit():
-			_add_gateway(body, data)
+			_add_exit_item(body, data)
 
 	body.position = _grid.cell_to_world(data.cells[0]) + data.offset
 	body.add_child(box_collider(data.size))
@@ -55,17 +48,35 @@ static func _box_mesh(size: Vector3, color: Color) -> MeshInstance3D:
 	instance.mesh = mesh
 	return instance
 
-func _add_gateway(platform: PhysicsBody3D, data: PlatformData) -> void:
-	var area := Area3D.new()
-	area.position = data.gateway_offset
-	area.add_child(box_collider(PlatformLayout.GATEWAY_SIZE))
-	area.add_child(LineMesh.box_outline(PlatformLayout.GATEWAY_SIZE, Color.YELLOW))
-	area.body_entered.connect(_on_gateway_body_entered.bind(area, platform, data))
-	platform.add_child(area)
+# The move item starts each trip and comes back after it.
+# The exit item only works while the platform is parked at its destination, next to the exit.
+func _build_mover(data: PlatformData) -> MovingPlatform:
+	var mover := MovingPlatform.new()
+	var waypoints := PackedVector3Array()
+	for cell in data.route:
+		waypoints.append(_grid.cell_to_world(cell) + data.offset)
+	mover.setup(waypoints, _settings.moving_speed)
 
-func _on_gateway_body_entered(body: Node3D, area: Area3D, platform: PhysicsBody3D, data: PlatformData) -> void:
-	if not body.is_in_group("player"):
-		return
-	area.set_deferred("monitoring", false)
-	area.hide()
-	gateway_entered.emit(platform, data)
+	var move := _add_item(mover, data.move_item_offset)
+	move.triggered.connect(mover.travel)
+	mover.trip_finished.connect(move.rearm)
+	if data.has_exit():
+		var exit := _add_exit_item(mover, data)
+		exit.disable()
+		mover.trip_started.connect(exit.disable)
+		mover.trip_finished.connect(func() -> void:
+			if mover.at_destination:
+				exit.rearm())
+	return mover
+
+func _add_exit_item(platform: PhysicsBody3D, data: PlatformData) -> ActionItem:
+	var item := _add_item(platform, data.exit_item_offset)
+	item.one_shot = true
+	item.triggered.connect(func() -> void: next_requested.emit(platform, data))
+	return item
+
+static func _add_item(platform: PhysicsBody3D, offset: Vector3) -> ActionItem:
+	var item := ActionItem.new()
+	item.position = offset
+	platform.add_child(item)
+	return item

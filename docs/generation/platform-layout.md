@@ -23,5 +23,5 @@ movement settings.
 
 ## Height
 
-Each platform's height is a random value between -0.6 and 0.6. The player's jump rises about 1.03,
-so nearly every climb is possible.
+Each platform's height is a random value between -1 and 0.8. Two neighbours can differ by up to 1.8,
+and the player's jump only rises about 1.03, so some climbs are impossible.
